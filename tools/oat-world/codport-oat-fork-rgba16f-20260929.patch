@@ -1,0 +1,33 @@
+diff --git a/src/ObjImage/Image/ImageFormat.cpp b/src/ObjImage/Image/ImageFormat.cpp
+index 7581d972..14be3301 100644
+--- a/src/ObjImage/Image/ImageFormat.cpp
++++ b/src/ObjImage/Image/ImageFormat.cpp
+@@ -148,10 +148,18 @@ const ImageFormatUnsigned
+ const ImageFormatUnsigned
+     ImageFormat::FORMAT_B8_G8_R8_A8(ImageFormatId::B8_G8_R8_A8, oat::D3DFMT_A8R8G8B8, oat::DXGI_FORMAT_B8G8R8A8_UNORM, 32, 16, 8, 8, 8, 0, 8, 24, 8);
+ const ImageFormatUnsigned ImageFormat::FORMAT_A8(ImageFormatId::A8, oat::D3DFMT_A8, oat::DXGI_FORMAT_A8_UNORM, 8, 0, 0, 0, 0, 0, 0, 0, 8);
++// codport: 8 bytes a texel (R, G, B, A halves), as Black Ops II's Image_LoadFromData reads format 0x13
++// (128-byte 4x4 blocks); OAT had 128 bits, so a float lightmap failed its own picmip size check.
+ const ImageFormatUnsigned ImageFormat::FORMAT_R16_G16_B16_A16_FLOAT(
+-    ImageFormatId::R16_G16_B16_A16_FLOAT, oat::D3DFMT_A16B16G16R16F, oat::DXGI_FORMAT_R16G16B16A16_FLOAT, 128, 0, 0, 0, 0, 0, 0, 0, 8);
++    ImageFormatId::R16_G16_B16_A16_FLOAT, oat::D3DFMT_A16B16G16R16F, oat::DXGI_FORMAT_R16G16B16A16_FLOAT, 64, 0, 0, 0, 0, 0, 0, 0, 8);
+ const ImageFormatUnsigned ImageFormat::FORMAT_R8(ImageFormatId::R8, oat::D3DFMT_L8, oat::DXGI_FORMAT_R8_UNORM, 8, 0, 8, 0, 0, 0, 0, 0, 0);
+ const ImageFormatUnsigned ImageFormat::FORMAT_R8_A8(ImageFormatId::R8_A8, oat::D3DFMT_A8L8, oat::DXGI_FORMAT_UNKNOWN, 16, 0, 8, 0, 0, 0, 0, 8, 8);
++// codport: 16 bits packed as B in bits 0-4, G in 5-10, R in 11-15, no alpha.
++const ImageFormatUnsigned
++    ImageFormat::FORMAT_R5_G6_B5(ImageFormatId::R5_G6_B5, oat::D3DFMT_R5G6B5, oat::DXGI_FORMAT_B5G6R5_UNORM, 16, 11, 5, 5, 6, 0, 5, 0, 0);
++// codport: two 16-bit channels, R in bits 0-15 and G in bits 16-31.
++const ImageFormatUnsigned
++    ImageFormat::FORMAT_R16_G16(ImageFormatId::R16_G16, oat::D3DFMT_G16R16, oat::DXGI_FORMAT_R16G16_UNORM, 32, 0, 16, 16, 16, 0, 0, 0, 0);
+ const ImageFormatBlockCompressed ImageFormat::FORMAT_BC1(ImageFormatId::BC1, oat::D3DFMT_DXT1, oat::DXGI_FORMAT_BC1_UNORM, 4, 64);
+ const ImageFormatBlockCompressed ImageFormat::FORMAT_BC2(ImageFormatId::BC2, oat::D3DFMT_DXT3, oat::DXGI_FORMAT_BC2_UNORM, 4, 128);
+ const ImageFormatBlockCompressed ImageFormat::FORMAT_BC3(ImageFormatId::BC3, oat::D3DFMT_DXT5, oat::DXGI_FORMAT_BC3_UNORM, 4, 128);
+@@ -167,6 +175,8 @@ const ImageFormat* const ImageFormat::ALL_FORMATS[static_cast<unsigned>(ImageFor
+     &FORMAT_R16_G16_B16_A16_FLOAT,
+     &FORMAT_R8,
+     &FORMAT_R8_A8,
++    &FORMAT_R5_G6_B5,
++    &FORMAT_R16_G16,
+     &FORMAT_BC1,
+     &FORMAT_BC2,
+     &FORMAT_BC3,

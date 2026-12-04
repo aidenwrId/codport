@@ -1,0 +1,648 @@
+diff --git a/src/ObjWriting/Game/T6/World/GfxWorldDumperT6.cpp b/src/ObjWriting/Game/T6/World/GfxWorldDumperT6.cpp
+new file mode 100644
+index 00000000..f7da1ca7
+--- /dev/null
++++ b/src/ObjWriting/Game/T6/World/GfxWorldDumperT6.cpp
+@@ -0,0 +1,642 @@
++#include "GfxWorldDumperT6.h"
++
++#include "WorldPackageT6.h"
++
++#include <cstring>
++#include <unordered_map>
++#include <vector>
++
++using namespace T6;
++using namespace world_package;
++using namespace world_package::t6;
++using json = nlohmann::json;
++
++namespace
++{
++#pragma pack(push, 1)
++    /**
++     * gfx_verts.bin - 60 bytes per vertex. Identical layout to the T5 package.
++     *
++     * T6 packs more aggressively than T5 (UVs as half floats, lightmap coordinates as
++     * 16-bit fixed point, normals as 10-bit fields), and all of it is expanded here. The
++     * point of the package is that a source world and a target world decode to the same
++     * neutral records, so the only thing a comparison shows is real difference.
++     */
++    struct VertexRecord
++    {
++        float pos[3];
++        float normal[3];
++        float tangent[3];
++        float binormalSign;
++        uint8_t color[4];
++        float texCoord[2];
++        float lmapCoord[2];
++    };
++    static_assert(sizeof(VertexRecord) == 60);
++
++    /**
++     * gfx_surfaces.bin - 56 bytes per surface, same layout as T5.
++     *
++     * The two engine-specific ints differ in meaning between games and the manifest says
++     * which is which: T5 stores vertexLayerData and stream2ByteOffset, T6 stores
++     * vertexDataOffset0 and vertexDataOffset1.
++     */
++    struct SurfaceRecord
++    {
++        uint32_t materialIndex;
++        int32_t firstVertex;
++        uint16_t vertexCount;
++        uint16_t triCount;
++        int32_t baseIndex;
++        int8_t lightmapIndex;
++        int8_t reflectionProbeIndex;
++        int8_t primaryLightIndex;
++        uint8_t flags;
++        float himipRadius;
++        int32_t aux0;
++        int32_t aux1;
++        float mins[3];
++        float maxs[3];
++    };
++    static_assert(sizeof(SurfaceRecord) == 56);
++
++    //! gfx_smodels.bin - 108 bytes, same layout as T5. T6 has no per-instance ground
++    //! lighting colour, so those four bytes carry the quantised SH colour index instead.
++    struct StaticModelRecord
++    {
++        uint32_t modelIndex;
++        int32_t flags;
++        float cullDist;
++        float origin[3];
++        float axis[9];
++        float scale;
++        uint16_t lightingHandle;
++        int8_t reflectionProbeIndex;
++        int8_t primaryLightIndex;
++        float instMins[3];
++        float instMaxs[3];
++        float lightingOrigin[3];
++        uint8_t groundLighting[4];
++        // codport: the per-instance lighting a compiled map carries. A model whose
++        // invScaleSq is zero has no usable normal scale and whose lightingSH is zero
++        // has no baked light, which is the difference between a lit prop and a white
++        // silhouette -- so these have to be readable to compare against a stock map.
++        float invScaleSq;
++        uint16_t lightingSH[12];
++        uint16_t colorsIndex;
++        int8_t visibility;
++        int8_t pad;
++    };
++    static_assert(sizeof(StaticModelRecord) == 140);
++
++    //! gfx_planes.bin - 20 bytes.
++    struct PlaneRecord
++    {
++        float normal[3];
++        float dist;
++        uint8_t type;
++        uint8_t signbits;
++        uint8_t pad[2];
++    };
++    static_assert(sizeof(PlaneRecord) == 20);
++#pragma pack(pop)
++
++    template<typename T> class NameTable
++    {
++    public:
++        uint32_t IndexOf(std::string name)
++        {
++            if (name.empty())
++                name = "$missing";
++
++            const auto existing = m_indices.find(name);
++            if (existing != m_indices.end())
++                return existing->second;
++
++            const auto index = static_cast<uint32_t>(m_names.size());
++            m_indices.emplace(name, index);
++            m_names.emplace_back(std::move(name));
++            return index;
++        }
++
++        [[nodiscard]] const std::vector<std::string>& Names() const
++        {
++            return m_names;
++        }
++
++    private:
++        std::unordered_map<std::string, uint32_t> m_indices;
++        std::vector<std::string> m_names;
++    };
++
++    json DumpVertices(const AssetDumpingContext& context, const std::string& dir, const GfxWorld* world)
++    {
++        const auto count = world->draw.vertexCount;
++        const auto* vertices = reinterpret_cast<const GfxPackedWorldVertex*>(world->draw.vd0.data);
++
++        BlobFile blob(context, dir, "gfx_verts.bin");
++        if (!blob.IsOpen() || !vertices)
++            return json{{"count", 0}};
++
++        // vertexDataSize0 is the authority on how much vertex data exists; vertexCount is
++        // a separate field and a zone where they disagree would otherwise be read past the
++        // end of the buffer.
++        const auto maxFromBytes = world->draw.vertexDataSize0 / sizeof(GfxPackedWorldVertex);
++        const auto safeCount = count < maxFromBytes ? count : static_cast<unsigned>(maxFromBytes);
++
++        for (auto i = 0u; i < safeCount; i++)
++        {
++            const auto& vertex = vertices[i];
++
++            VertexRecord record{};
++            std::memcpy(record.pos, vertex.xyz.v, sizeof(record.pos));
++            UnpackUnitVec(vertex.normal, record.normal);
++            UnpackUnitVec(vertex.tangent, record.tangent);
++            record.binormalSign = vertex.binormalSign;
++            std::memcpy(record.color, &vertex.color.packed, sizeof(record.color));
++            UnpackTexCoords(vertex.texCoord, record.texCoord);
++            UnpackLmapCoords(vertex.lmapCoord, record.lmapCoord);
++
++            blob.WriteValue(record);
++        }
++
++        // codport: the raw vertex streams as well. Read as fixed 36-byte packed vertices, a third of every
++        // Black Ops II world's vertices come out at NaN positions (zm_nuked 69,634 of 195,091; la_2 103,132
++        // of 289,311), so the records above cannot be trusted for a Black Ops II source; codport decodes these.
++        json raw = json::object();
++        if (world->draw.vd0.data && world->draw.vertexDataSize0 > 0)
++        {
++            BlobFile raw0(context, dir, "gfx_vd0.bin");
++            if (raw0.IsOpen() && raw0.Write(world->draw.vd0.data, world->draw.vertexDataSize0))
++                raw["vd0"] = {{"file", raw0.FileName()}, {"bytes", world->draw.vertexDataSize0}};
++        }
++        if (world->draw.vd1.data && world->draw.vertexDataSize1 > 0)
++        {
++            BlobFile raw1(context, dir, "gfx_vd1.bin");
++            if (raw1.IsOpen() && raw1.Write(world->draw.vd1.data, world->draw.vertexDataSize1))
++                raw["vd1"] = {{"file", raw1.FileName()}, {"bytes", world->draw.vertexDataSize1}};
++        }
++
++        return json{
++            {"count", safeCount},
++            {"file", blob.FileName()},
++            {"stride", sizeof(VertexRecord)},
++            {"layout", "pos3f normal3f tangent3f binormalSign1f color4u8 texCoord2f lmapCoord2f"},
++            {"declaredVertexCount", count},
++            {"vertexDataSize0", world->draw.vertexDataSize0},
++            {"vertexDataSize1", world->draw.vertexDataSize1},
++            {"raw", raw},
++        };
++    }
++
++    json DumpSurfaces(const AssetDumpingContext& context, const std::string& dir, const GfxWorld* world, NameTable<Material>& materials)
++    {
++        const auto count = world->surfaceCount;
++        const auto* surfaces = world->dpvs.surfaces;
++
++        BlobFile blob(context, dir, "gfx_surfaces.bin");
++        if (!blob.IsOpen() || !surfaces || count <= 0)
++            return json{{"count", 0}};
++
++        auto totalTris = 0ull;
++        auto lightmapped = 0u;
++        for (auto i = 0; i < count; i++)
++        {
++            const auto& surface = surfaces[i];
++
++            SurfaceRecord record{};
++            record.materialIndex = materials.IndexOf(MaterialName(surface.material));
++            record.firstVertex = surface.tris.firstVertex;
++            record.vertexCount = surface.tris.vertexCount;
++            record.triCount = surface.tris.triCount;
++            record.baseIndex = surface.tris.baseIndex;
++            record.lightmapIndex = static_cast<int8_t>(surface.lightmapIndex);
++            record.reflectionProbeIndex = static_cast<int8_t>(surface.reflectionProbeIndex);
++            record.primaryLightIndex = static_cast<int8_t>(surface.primaryLightIndex);
++            record.flags = static_cast<uint8_t>(surface.flags);
++            record.himipRadius = surface.tris.himipRadiusInvSq;
++            record.aux0 = surface.tris.vertexDataOffset0;
++            record.aux1 = surface.tris.vertexDataOffset1;
++            std::memcpy(record.mins, surface.bounds[0].v, sizeof(record.mins));
++            std::memcpy(record.maxs, surface.bounds[1].v, sizeof(record.maxs));
++
++            blob.WriteValue(record);
++            totalTris += surface.tris.triCount;
++            if (surface.lightmapIndex >= 0)
++                lightmapped++;
++        }
++
++        return json{
++            {"count", count},
++            {"file", blob.FileName()},
++            {"stride", sizeof(SurfaceRecord)},
++            {"triangleTotal", totalTris},
++            {"lightmappedCount", lightmapped},
++            {"auxFields", json::array({"vertexDataOffset0", "vertexDataOffset1"})},
++        };
++    }
++
++    json DumpStaticModels(const AssetDumpingContext& context, const std::string& dir, const GfxWorld* world, NameTable<XModel>& models)
++    {
++        const auto count = world->dpvs.smodelCount;
++        const auto* drawInsts = world->dpvs.smodelDrawInsts;
++        const auto* insts = world->dpvs.smodelInsts;
++
++        BlobFile blob(context, dir, "gfx_smodels.bin");
++        if (!blob.IsOpen() || !drawInsts || count == 0u)
++            return json{{"count", 0}};
++
++        for (auto i = 0u; i < count; i++)
++        {
++            const auto& drawInst = drawInsts[i];
++
++            StaticModelRecord record{};
++            record.modelIndex = models.IndexOf(ModelName(drawInst.model));
++            record.flags = drawInst.flags;
++            record.cullDist = drawInst.cullDist;
++            std::memcpy(record.origin, drawInst.placement.origin.v, sizeof(record.origin));
++            for (auto axis = 0u; axis < 3u; axis++)
++                std::memcpy(&record.axis[axis * 3u], drawInst.placement.axis[axis].v, sizeof(float) * 3u);
++            record.scale = drawInst.placement.scale;
++            record.lightingHandle = drawInst.lightingHandle;
++            record.reflectionProbeIndex = static_cast<int8_t>(drawInst.reflectionProbeIndex);
++            record.primaryLightIndex = static_cast<int8_t>(drawInst.primaryLightIndex);
++            std::memcpy(record.groundLighting, &drawInst.colorsIndex, sizeof(drawInst.colorsIndex));
++
++            record.invScaleSq = drawInst.invScaleSq;
++            record.colorsIndex = drawInst.colorsIndex;
++            record.visibility = static_cast<int8_t>(drawInst.visibility);
++            std::memcpy(&record.lightingSH[0], drawInst.lightingSH.V0, sizeof(drawInst.lightingSH.V0));
++            std::memcpy(&record.lightingSH[4], drawInst.lightingSH.V1, sizeof(drawInst.lightingSH.V1));
++            std::memcpy(&record.lightingSH[8], drawInst.lightingSH.V2, sizeof(drawInst.lightingSH.V2));
++
++            if (insts)
++            {
++                std::memcpy(record.instMins, insts[i].mins.v, sizeof(record.instMins));
++                std::memcpy(record.instMaxs, insts[i].maxs.v, sizeof(record.instMaxs));
++                std::memcpy(record.lightingOrigin, insts[i].lightingOrigin.v, sizeof(record.lightingOrigin));
++            }
++
++            blob.WriteValue(record);
++        }
++
++        return json{
++            {"count", count},
++            {"file", blob.FileName()},
++            {"stride", sizeof(StaticModelRecord)},
++            {"hasInstanceLighting", insts != nullptr},
++            {"groundLightingHolds", "colorsIndex (T6 has no per-instance ground colour)"},
++        };
++    }
++
++    json DumpPlanes(const AssetDumpingContext& context, const std::string& dir, const GfxWorld* world)
++    {
++        const auto count = world->planeCount;
++        const auto* planes = world->dpvsPlanes.planes;
++
++        BlobFile blob(context, dir, "gfx_planes.bin");
++        if (!blob.IsOpen() || !planes || count <= 0)
++            return json{{"count", 0}};
++
++        for (auto i = 0; i < count; i++)
++        {
++            PlaneRecord record{};
++            std::memcpy(record.normal, planes[i].normal.v, sizeof(record.normal));
++            record.dist = planes[i].dist;
++            record.type = static_cast<uint8_t>(planes[i].type);
++            record.signbits = static_cast<uint8_t>(planes[i].signbits);
++            blob.WriteValue(record);
++        }
++
++        return json{{"count", count}, {"file", blob.FileName()}, {"stride", sizeof(PlaneRecord)}};
++    }
++
++    /**
++     * The light grid, including the row table.
++     *
++     * This is the structure the world linker fills with synthetic values, so a stock dump
++     * is the reference for what real baked lighting looks like: how many rows exist, how
++     * wide a row's lookup table is, and how entries index the colour table.
++     */
++    json DumpLightGrid(const AssetDumpingContext& context, const std::string& dir, const GfxWorld* world)
++    {
++        const auto& grid = world->lightGrid;
++
++        json result{
++            {"sunPrimaryLightIndex", grid.sunPrimaryLightIndex},
++            {"mins", json::array({grid.mins[0], grid.mins[1], grid.mins[2]})},
++            {"maxs", json::array({grid.maxs[0], grid.maxs[1], grid.maxs[2]})},
++            {"offset", grid.offset},
++            {"rowAxis", grid.rowAxis},
++            {"colAxis", grid.colAxis},
++            {"entryCount", grid.entryCount},
++            {"colorCount", grid.colorCount},
++            {"coeffCount", grid.coeffCount},
++            {"skyGridVolumeCount", grid.skyGridVolumeCount},
++            {"rawRowDataSize", grid.rawRowDataSize},
++        };
++
++        auto rowCount = 0;
++        if (grid.rowAxis < 3u)
++            rowCount = static_cast<int>(grid.maxs[grid.rowAxis]) - static_cast<int>(grid.mins[grid.rowAxis]) + 1;
++        if (rowCount < 0)
++            rowCount = 0;
++        result["rowCount"] = rowCount;
++
++        result["rows"] = DumpRawArray(context, dir, "gfx_lightgrid_rows.bin", grid.rowDataStart, static_cast<size_t>(rowCount));
++        result["rawRows"] = DumpRawArray(context, dir, "gfx_lightgrid_rawrows.bin", reinterpret_cast<const char*>(grid.rawRowData), grid.rawRowDataSize);
++        result["entries"] = DumpRawArray(context, dir, "gfx_lightgrid_entries.bin", grid.entries, grid.entryCount);
++        result["colors"] = DumpRawArray(context, dir, "gfx_lightgrid_colors.bin", grid.colors, grid.colorCount);
++        // Stock T6 maps light the grid through coeffs and leave colors empty, so this
++        // is the array that has to be read to learn what real light grid data looks like.
++        result["coeffs"] = DumpRawArray(context, dir, "gfx_lightgrid_coeffs.bin", grid.coeffs, grid.coeffCount);
++
++        // The first row is decoded into JSON as well: its lookup table length is the fact
++        // that decides whether a row can be synthesised or has to be baked.
++        if (grid.rawRowData && grid.rawRowDataSize >= sizeof(GfxLightGridRow))
++        {
++            const auto* row = reinterpret_cast<const GfxLightGridRow*>(grid.rawRowData);
++            result["firstRow"] = json{
++                {"colStart", row->colStart},
++                {"colCount", row->colCount},
++                {"zStart", row->zStart},
++                {"zCount", row->zCount},
++                {"firstEntry", row->firstEntry},
++            };
++        }
++
++        return result;
++    }
++
++    json DumpCells(const AssetDumpingContext& context, const std::string& dir, const GfxWorld* world)
++    {
++        auto cells = json::array();
++
++        const auto cellCount = world->dpvsPlanes.cellCount;
++        if (!world->cells || cellCount <= 0)
++            return cells;
++
++        for (auto i = 0; i < cellCount; i++)
++        {
++            const auto& cell = world->cells[i];
++
++            auto aabbTrees = json::array();
++            for (auto t = 0; cell.aabbTree && t < cell.aabbTreeCount; t++)
++            {
++                const auto& tree = cell.aabbTree[t];
++
++                // The indices themselves, not merely how many there are. Whether a
++                // visibility tree covers every static model exactly once cannot be
++                // established from a count, and a tree that quietly drops some makes
++                // scenery disappear from certain camera angles only.
++                auto smodelIndexes = json::array();
++                for (auto s = 0u; tree.smodelIndexes && s < tree.smodelIndexCount; s++)
++                    smodelIndexes.push_back(tree.smodelIndexes[s]);
++
++                aabbTrees.push_back(json{
++                    {"bounds", BoundsJson(tree.mins.v, tree.maxs.v)},
++                    {"childCount", tree.childCount},
++                    {"surfaceCount", tree.surfaceCount},
++                    {"startSurfIndex", tree.startSurfIndex},
++                    {"childrenOffset", tree.childrenOffset},
++                    {"smodelIndexCount", tree.smodelIndexCount},
++                    {"smodelIndexes", smodelIndexes},
++                });
++            }
++
++            auto portals = json::array();
++            for (auto p = 0; cell.portals && p < cell.portalCount; p++)
++            {
++                const auto& portal = cell.portals[p];
++
++                auto vertices = json::array();
++                const auto vertexCount = static_cast<int>(static_cast<unsigned char>(portal.vertexCount));
++                for (auto v = 0; portal.vertices && v < vertexCount; v++)
++                    vertices.push_back(Vec3Json(portal.vertices[v].v));
++
++                auto targetCell = -1;
++                if (portal.cell && portal.cell >= world->cells && portal.cell < world->cells + cellCount)
++                    targetCell = static_cast<int>(portal.cell - world->cells);
++
++                portals.push_back(json{
++                    {"targetCell", targetCell},
++                    {"planeCoeffs", Vec4Json(portal.plane.coeffs.v)},
++                    {"vertices", vertices},
++                    {"bounds", BoundsJson(portal.bounds[0].v, portal.bounds[1].v)},
++                });
++            }
++
++            auto reflectionProbes = json::array();
++            const auto probeCount = static_cast<int>(static_cast<unsigned char>(cell.reflectionProbeCount));
++            for (auto r = 0; cell.reflectionProbes && r < probeCount; r++)
++                reflectionProbes.push_back(static_cast<int>(static_cast<unsigned char>(cell.reflectionProbes[r])));
++
++            cells.push_back(json{
++                {"bounds", BoundsJson(cell.mins.v, cell.maxs.v)},
++                {"aabbTrees", aabbTrees},
++                {"portals", portals},
++                {"reflectionProbes", reflectionProbes},
++            });
++        }
++
++        // The dpvs node array is what maps a position to a cell. Its encoding - cell index
++        // plus one, or a plane index offset past the cell count - is the piece the world
++        // linker sidesteps by shipping a single node.
++        (void)DumpRawArray(context, dir, "gfx_dpvs_nodes.bin", world->dpvsPlanes.nodes, static_cast<size_t>(world->nodeCount));
++
++        return cells;
++    }
++
++    json DumpLightingMeta(const GfxWorld* world)
++    {
++        auto lightmaps = json::array();
++        for (auto i = 0; world->draw.lightmaps && i < world->draw.lightmapCount; i++)
++        {
++            lightmaps.push_back(json{
++                {"primary", ImageName(world->draw.lightmaps[i].primary)},
++                {"secondary", ImageName(world->draw.lightmaps[i].secondary)},
++                {"primaryImage", ImageJson(world->draw.lightmaps[i].primary)},
++                {"secondaryImage", ImageJson(world->draw.lightmaps[i].secondary)},
++            });
++        }
++
++        auto reflectionProbes = json::array();
++        for (auto i = 0u; world->draw.reflectionProbes && i < world->draw.reflectionProbeCount; i++)
++        {
++            const auto& probe = world->draw.reflectionProbes[i];
++            reflectionProbes.push_back(json{
++                {"origin", Vec3Json(probe.origin.v)},
++                {"image", ImageName(probe.reflectionImage)},
++                // codport: a probe image is bound straight off GfxWorld, not through a material, so
++                // its mapType/semantic/category are what the renderer goes by.
++                {"imageInfo", ImageJson(probe.reflectionImage)},
++                {"volumeCount", probe.probeVolumeCount},
++            });
++        }
++
++        auto coronas = json::array();
++        for (auto i = 0u; world->coronas && i < world->coronaCount; i++)
++        {
++            coronas.push_back(json{
++                {"origin", Vec3Json(world->coronas[i].origin.v)},
++                {"radius", world->coronas[i].radius},
++                {"color", Vec3Json(world->coronas[i].color.v)},
++                {"intensity", world->coronas[i].intensity},
++            });
++        }
++
++        // T6 does not describe its sun the way T5 does. T5 carries a GfxWorldSunColor
++        // (angles plus ambient/diffuse/specular/sky/ground colours, exposure, shadow sample
++        // size, skybox HDR scale); T6 carries a GfxWorldSun plus a GfxWorldFog in the same
++        // asset. The overlap is almost total - control, angles, ambientColor, skyColor and
++        // exposure are the same field, T5's sunDiffuseColor/sunSpecularColor are T6's
++        // sunCd/sunCs - so sun lighting ports directly. Only T5's groundColor,
++        // sunShadowSampleSizeNear and skyboxHDRScale have no T6 home, and T6's fog has no
++        // T5 equivalent in this asset (T5 fog is set from worldspawn and script).
++        const auto& sun = world->sunParse.initWorldSun[0];
++        const auto& fog = world->sunParse.initWorldFog[0];
++        json sunParse{
++            {"name", FixedString(world->sunParse.name, sizeof(world->sunParse.name))},
++            {"control", sun.control},
++            {"angles", Vec3Json(sun.angles.v)},
++            {"ambientColor", Vec4Json(sun.ambientColor.v)},
++            {"sunCd", Vec4Json(sun.sunCd.v)},
++            {"sunCs", Vec4Json(sun.sunCs.v)},
++            {"skyColor", Vec4Json(sun.skyColor.v)},
++            {"exposure", sun.exposure},
++            {"fogTransitionTime", world->sunParse.fogTransitionTime},
++            {"fog",
++             json{
++                 {"baseDist", fog.baseDist},
++                 {"halfDist", fog.halfDist},
++                 {"baseHeight", fog.baseHeight},
++                 {"halfHeight", fog.halfHeight},
++                 {"sunFogPitch", fog.sunFogPitch},
++                 {"sunFogYaw", fog.sunFogYaw},
++                 {"sunFogInner", fog.sunFogInner},
++                 {"sunFogOuter", fog.sunFogOuter},
++                 {"fogColor", Vec3Json(fog.fogColor.v)},
++                 {"fogOpacity", fog.fogOpacity},
++                 {"sunFogColor", Vec3Json(fog.sunFogColor.v)},
++                 {"sunFogOpacity", fog.sunFogOpacity},
++             }},
++        };
++
++        return json{
++            {"lightmaps", lightmaps},
++            {"reflectionProbes", reflectionProbes},
++            {"coronas", coronas},
++            {"sunParse", sunParse},
++            {"sunPrimaryLightIndex", world->sunPrimaryLightIndex},
++            {"primaryLightCount", world->primaryLightCount},
++            {"lightingFlags", world->lightingFlags},
++            {"lightingQuality", world->lightingQuality},
++            {"skyDynamicIntensity",
++             json{
++                 {"angle0", world->skyDynIntensity.angle0},
++                 {"angle1", world->skyDynIntensity.angle1},
++                 {"factor0", world->skyDynIntensity.factor0},
++                 {"factor1", world->skyDynIntensity.factor1},
++             }},
++        };
++    }
++} // namespace
++
++namespace gfx_world
++{
++    DumperT6::DumperT6(const AssetPool<AssetGfxWorld::Type>& pool)
++        : AbstractAssetDumper(pool)
++    {
++    }
++
++    void DumperT6::DumpAsset(AssetDumpingContext& context, const XAssetInfo<AssetGfxWorld::Type>& asset)
++    {
++        const auto* world = asset.Asset();
++        const auto dir = PackageDirectory(asset.m_name);
++
++        NameTable<Material> materials;
++        NameTable<XModel> models;
++
++        json manifest{
++            {"codportWorldPackage", VERSION},
++            {"asset", "gfxworld"},
++            {"sourceGame", "T6"},
++            {"sourceZone", context.m_zone.m_name},
++            {"name", asset.m_name},
++            {"baseName", OptionalName(world->baseName)},
++            {"checksum", world->checksum},
++            {"bounds", BoundsJson(world->mins.v, world->maxs.v)},
++        };
++
++        manifest["vertices"] = DumpVertices(context, dir, world);
++        manifest["indices"] = DumpRawArray(context, dir, "gfx_indices.bin", world->draw.indices, static_cast<size_t>(world->draw.indexCount));
++        manifest["surfaces"] = DumpSurfaces(context, dir, world, materials);
++        manifest["staticModels"] = DumpStaticModels(context, dir, world, models);
++        manifest["planes"] = DumpPlanes(context, dir, world);
++        manifest["lightGrid"] = DumpLightGrid(context, dir, world);
++        manifest["cells"] = DumpCells(context, dir, world);
++        manifest["lighting"] = DumpLightingMeta(world);
++
++        auto brushModels = json::array();
++        for (auto i = 0; world->models && i < world->modelCount; i++)
++        {
++            const auto& model = world->models[i];
++            brushModels.push_back(json{
++                {"bounds", BoundsJson(model.writable.mins.v, model.writable.maxs.v)},
++                {"startSurfIndex", model.startSurfIndex},
++                {"surfaceCount", model.surfaceCount},
++            });
++        }
++        manifest["brushModels"] = brushModels;
++
++        manifest["sky"] = json{
++            {"boxModel", OptionalName(world->skyBoxModel)},
++        };
++
++        auto outdoorBounds = json::array();
++        for (auto i = 0u; world->outdoorBounds && i < world->numOutdoorBounds; i++)
++            outdoorBounds.push_back(BoundsJson(world->outdoorBounds[i].bounds[0].v, world->outdoorBounds[i].bounds[1].v));
++        manifest["outdoorBounds"] = outdoorBounds;
++
++        manifest["materials"] = materials.Names();
++        manifest["models"] = models.Names();
++
++        manifest["counts"] = json{
++            {"planeCount", world->planeCount},
++            {"nodeCount", world->nodeCount},
++            {"surfaceCount", world->surfaceCount},
++            {"cellBitsCount", world->cellBitsCount},
++            {"cellCount", world->dpvsPlanes.cellCount},
++            {"modelCount", world->modelCount},
++            {"lightmapCount", world->draw.lightmapCount},
++            {"reflectionProbeCount", world->draw.reflectionProbeCount},
++            {"smodelCount", world->dpvs.smodelCount},
++            {"staticSurfaceCount", world->dpvs.staticSurfaceCount},
++            {"litSurfsBegin", world->dpvs.litSurfsBegin},
++            {"litSurfsEnd", world->dpvs.litSurfsEnd},
++            {"litTransSurfsBegin", world->dpvs.litTransSurfsBegin},
++            {"litTransSurfsEnd", world->dpvs.litTransSurfsEnd},
++            {"emissiveOpaqueSurfsBegin", world->dpvs.emissiveOpaqueSurfsBegin},
++            {"emissiveOpaqueSurfsEnd", world->dpvs.emissiveOpaqueSurfsEnd},
++            {"emissiveTransSurfsBegin", world->dpvs.emissiveTransSurfsBegin},
++            {"emissiveTransSurfsEnd", world->dpvs.emissiveTransSurfsEnd},
++            {"smodelVisDataCount", world->dpvs.smodelVisDataCount},
++            {"surfaceVisDataCount", world->dpvs.surfaceVisDataCount},
++            {"materialMemoryCount", world->materialMemoryCount},
++            {"coronaCount", world->coronaCount},
++            {"shadowMapVolumeCount", world->shadowMapVolumeCount},
++            {"exposureVolumeCount", world->exposureVolumeCount},
++            {"worldFogVolumeCount", world->worldFogVolumeCount},
++            {"worldFogModifierVolumeCount", world->worldFogModifierVolumeCount},
++            {"lutVolumeCount", world->lutVolumeCount},
++            {"numOccluders", world->numOccluders},
++            {"numOutdoorBounds", world->numOutdoorBounds},
++            {"heroLightCount", world->heroLightCount},
++            {"heroLightTreeCount", world->heroLightTreeCount},
++            {"numSiegeSkinInsts", world->numSiegeSkinInsts},
++            {"waterDirection", world->waterDirection},
++        };
++
++        WriteManifest(context, dir, "gfxworld.json", manifest);
++    }
++} // namespace gfx_world

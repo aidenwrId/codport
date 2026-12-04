@@ -1,0 +1,25 @@
+LIBRARY d3d9
+EXPORTS
+    D3DPERF_BeginEvent=cap_D3DPERF_BeginEvent @27
+    D3DPERF_EndEvent=cap_D3DPERF_EndEvent @28
+    D3DPERF_SetMarker=cap_D3DPERF_SetMarker @31
+    Direct3DCreate9=cap_Direct3DCreate9 @37
+    Direct3DCreate9Ex=cap_Direct3DCreate9Ex @38
+    D3DPERF_GetStatus=gfxcap_stub_0 @29
+    D3DPERF_QueryRepeatFrame=gfxcap_stub_1 @30
+    D3DPERF_SetOptions=gfxcap_stub_2 @32
+    D3DPERF_SetRegion=gfxcap_stub_3 @33
+    DebugSetLevel=gfxcap_stub_4 @34
+    DebugSetMute=gfxcap_stub_5 @35
+    Direct3D9EnableMaximizedWindowedModeShim=gfxcap_stub_6 @36
+    Direct3DCreate9On12=gfxcap_stub_7 @20
+    Direct3DCreate9On12Ex=gfxcap_stub_8 @21
+    Direct3DShaderValidatorCreate9=gfxcap_stub_9 @24
+    PSGPError=gfxcap_stub_10 @25
+    PSGPSampleTexture=gfxcap_stub_11 @26
+    gfxcap_stub_12 @16 NONAME
+    gfxcap_stub_13 @17 NONAME
+    gfxcap_stub_14 @18 NONAME
+    gfxcap_stub_15 @19 NONAME
+    gfxcap_stub_16 @22 NONAME
+    gfxcap_stub_17 @23 NONAME

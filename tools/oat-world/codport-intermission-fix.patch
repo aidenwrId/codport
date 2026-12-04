@@ -1,0 +1,18 @@
+--- src/ObjLoading/Game/T6/BSP/BSPCreator.cpp.codport-bak	2026-09-13 15:19:39.499663400 -0400
++++ src/ObjLoading/Game/T6/BSP/BSPCreator.cpp	2026-09-13 15:19:39.605317500 -0400
+@@ -978,6 +978,15 @@
+                 if (m_bsp->containsIntermssion)
+                     con::warn("WARNING: multiple mp_global_intermission classes found, only one will be used.");
+                 m_bsp->containsIntermssion = true;
++                // codport: the entity must also be emitted, not merely counted.
++                // Black Ops II looks it up at runtime with
++                // getentarray("mp_global_intermission", "classname") and spawns
++                // every connecting player there before the match starts. With
++                // the flag set but the entity dropped, that array is empty,
++                // _globallogic_defaults::default_onspawnspectator reads .origin
++                // off an undefined value -- "type undefined is not a vector" --
++                // and the game takes an access violation.
++                m_bsp->entities.emplace_back(entity);
+             }
+             else
+                 m_bsp->entities.emplace_back(entity);

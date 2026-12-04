@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# Build output
+build/
+build_*/
+dist/
+dist_*/
+*.log
+
+# Game data and dumps: never commit
+*.ff
+*.dat
+*.iwi
+*.iwd
+*.sabl
+*.sabs
+*.cpxa
+*.d3dbsp
+*.ents
+zone_dump/
+test_dump/
+projects/
+decompiled/
+vendor/
+hjents/
+
+# Tool binaries (get them from their own projects)
+*.exe
+*.dll
+*.lib
+*.obj
+*.exp
+
+# Local work
+.claude/
+.claude_work/
+.codport_dbwork/

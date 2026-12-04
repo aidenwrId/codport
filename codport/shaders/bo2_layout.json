@@ -1,0 +1,1180 @@
+{
+ "buffers": {
+  "0": [
+   "PerSceneConsts"
+  ],
+  "1": [
+   "PerObjectConsts"
+  ],
+  "3": [
+   "dlights"
+  ]
+ },
+ "constants": {
+  "_characterCharredAmount": {
+   "buffer": 0,
+   "offset": 1504,
+   "size": 16,
+   "type": "float4"
+  },
+  "adsZScale": {
+   "buffer": 0,
+   "offset": 16,
+   "size": 16,
+   "type": "float4"
+  },
+  "alphaDissolveParms": {
+   "buffer": 1,
+   "offset": 816,
+   "size": 16,
+   "type": "float4"
+  },
+  "alphaRevealParms": {
+   "buffer": 1,
+   "offset": 928,
+   "size": 16,
+   "type": "float4"
+  },
+  "alphaRevealParms1": {
+   "buffer": 1,
+   "offset": 944,
+   "size": 16,
+   "type": "float4"
+  },
+  "alphaRevealParms2": {
+   "buffer": 1,
+   "offset": 960,
+   "size": 16,
+   "type": "float4"
+  },
+  "alphaRevealParms3": {
+   "buffer": 1,
+   "offset": 976,
+   "size": 16,
+   "type": "float4"
+  },
+  "alphaRevealParms4": {
+   "buffer": 1,
+   "offset": 992,
+   "size": 16,
+   "type": "float4"
+  },
+  "cameraLook": {
+   "buffer": 0,
+   "offset": 1792,
+   "size": 16,
+   "type": "float4"
+  },
+  "cameraSide": {
+   "buffer": 0,
+   "offset": 1808,
+   "size": 16,
+   "type": "float4"
+  },
+  "cameraUp": {
+   "buffer": 0,
+   "offset": 1776,
+   "size": 16,
+   "type": "float4"
+  },
+  "cinematicBlurBox": {
+   "buffer": 0,
+   "offset": 2400,
+   "size": 16,
+   "type": "float4"
+  },
+  "cinematicBlurBox2": {
+   "buffer": 0,
+   "offset": 2416,
+   "size": 16,
+   "type": "float4"
+  },
+  "clipSpaceLookupOffset": {
+   "buffer": 1,
+   "offset": 272,
+   "size": 16,
+   "type": "float4"
+  },
+  "clipSpaceLookupScale": {
+   "buffer": 1,
+   "offset": 256,
+   "size": 16,
+   "type": "float4"
+  },
+  "cloudLayerControl0": {
+   "buffer": 0,
+   "offset": 2176,
+   "size": 16,
+   "type": "float4"
+  },
+  "cloudLayerControl1": {
+   "buffer": 0,
+   "offset": 2192,
+   "size": 16,
+   "type": "float4"
+  },
+  "cloudLayerControl2": {
+   "buffer": 0,
+   "offset": 2208,
+   "size": 16,
+   "type": "float4"
+  },
+  "cloudLayerControl3": {
+   "buffer": 0,
+   "offset": 2224,
+   "size": 16,
+   "type": "float4"
+  },
+  "codeMeshArg": {
+   "buffer": 1,
+   "offset": 336,
+   "size": 32,
+   "type": "float4[2]"
+  },
+  "colorBias": {
+   "buffer": 0,
+   "offset": 2384,
+   "size": 16,
+   "type": "float4"
+  },
+  "colorDetailScale": {
+   "buffer": 1,
+   "offset": 1008,
+   "size": 16,
+   "type": "float4"
+  },
+  "colorMatrixB": {
+   "arg": 5,
+   "buffer": 0,
+   "id": 16777252,
+   "offset": 2336,
+   "size": 16,
+   "type": "float4"
+  },
+  "colorMatrixG": {
+   "arg": 5,
+   "buffer": 0,
+   "id": 16777251,
+   "offset": 2320,
+   "size": 16,
+   "type": "float4"
+  },
+  "colorMatrixR": {
+   "arg": 5,
+   "buffer": 0,
+   "id": 16777250,
+   "offset": 2304,
+   "size": 16,
+   "type": "float4"
+  },
+  "colorObjMax": {
+   "buffer": 1,
+   "offset": 704,
+   "size": 16,
+   "type": "float4"
+  },
+  "colorObjMaxBaseBlend": {
+   "buffer": 1,
+   "offset": 724,
+   "size": 4,
+   "type": "float"
+  },
+  "colorObjMin": {
+   "buffer": 1,
+   "offset": 688,
+   "size": 16,
+   "type": "float4"
+  },
+  "colorObjMinBaseBlend": {
+   "buffer": 1,
+   "offset": 720,
+   "size": 4,
+   "type": "float"
+  },
+  "colorTint": {
+   "buffer": 1,
+   "offset": 1024,
+   "size": 16,
+   "type": "float4"
+  },
+  "colorTintBase": {
+   "buffer": 0,
+   "offset": 2352,
+   "size": 16,
+   "type": "float4"
+  },
+  "colorTintDelta": {
+   "buffer": 0,
+   "offset": 2368,
+   "size": 16,
+   "type": "float4"
+  },
+  "combined_dlight": {
+   "buffer": 3,
+   "offset": 176,
+   "size": 4,
+   "type": "bool"
+  },
+  "combined_glight": {
+   "buffer": 3,
+   "offset": 180,
+   "size": 4,
+   "type": "bool"
+  },
+  "detailScale": {
+   "buffer": 1,
+   "offset": 848,
+   "size": 16,
+   "type": "float4"
+  },
+  "detailScale1": {
+   "buffer": 1,
+   "offset": 864,
+   "size": 16,
+   "type": "float4"
+  },
+  "detailScale2": {
+   "buffer": 1,
+   "offset": 880,
+   "size": 16,
+   "type": "float4"
+  },
+  "detailScale3": {
+   "buffer": 1,
+   "offset": 896,
+   "size": 16,
+   "type": "float4"
+  },
+  "detailScale4": {
+   "buffer": 1,
+   "offset": 912,
+   "size": 16,
+   "type": "float4"
+  },
+  "dlightAttenuation": {
+   "buffer": 0,
+   "offset": 1104,
+   "size": 16,
+   "type": "float4"
+  },
+  "dlightDiffuse": {
+   "buffer": 0,
+   "offset": 1088,
+   "size": 16,
+   "type": "float4"
+  },
+  "dlightFallOff": {
+   "buffer": 0,
+   "offset": 1120,
+   "size": 16,
+   "type": "float4"
+  },
+  "dlightPosition": {
+   "buffer": 0,
+   "offset": 1072,
+   "size": 16,
+   "type": "float4"
+  },
+  "dlightShadowLookupMatrix0": {
+   "buffer": 0,
+   "offset": 352,
+   "size": 16,
+   "type": "float4"
+  },
+  "dlightShadowLookupMatrix1": {
+   "buffer": 0,
+   "offset": 368,
+   "size": 16,
+   "type": "float4"
+  },
+  "dlightShadowLookupMatrix2": {
+   "buffer": 0,
+   "offset": 384,
+   "size": 16,
+   "type": "float4"
+  },
+  "dlightShadowLookupMatrix3": {
+   "buffer": 0,
+   "offset": 400,
+   "size": 16,
+   "type": "float4"
+  },
+  "dlightSpotDir": {
+   "buffer": 0,
+   "offset": 1200,
+   "size": 16,
+   "type": "float4"
+  },
+  "dlightSpotFactors": {
+   "buffer": 0,
+   "offset": 1216,
+   "size": 16,
+   "type": "float4"
+  },
+  "dlightSpotMatrix0": {
+   "buffer": 0,
+   "offset": 1136,
+   "size": 16,
+   "type": "float4"
+  },
+  "dlightSpotMatrix1": {
+   "buffer": 0,
+   "offset": 1152,
+   "size": 16,
+   "type": "float4"
+  },
+  "dlightSpotMatrix2": {
+   "buffer": 0,
+   "offset": 1168,
+   "size": 16,
+   "type": "float4"
+  },
+  "dlightSpotMatrix3": {
+   "buffer": 0,
+   "offset": 1184,
+   "size": 16,
+   "type": "float4"
+  },
+  "dlightSpotShadowmapPixelAdjust": {
+   "arg": 5,
+   "buffer": 0,
+   "id": 16777277,
+   "offset": 1488,
+   "size": 16,
+   "type": "float4"
+  },
+  "emblemLUTSelector": {
+   "buffer": 0,
+   "offset": 2240,
+   "size": 16,
+   "type": "float4"
+  },
+  "extraCamParam": {
+   "buffer": 0,
+   "offset": 2260,
+   "size": 4,
+   "type": "float"
+  },
+  "eyeOffset": {
+   "buffer": 0,
+   "offset": 1872,
+   "size": 16,
+   "type": "float4"
+  },
+  "eyeOffsetParms": {
+   "buffer": 1,
+   "offset": 800,
+   "size": 16,
+   "type": "float4"
+  },
+  "falloffBeginColor": {
+   "buffer": 1,
+   "offset": 768,
+   "size": 16,
+   "type": "float4"
+  },
+  "falloffEndColor": {
+   "buffer": 1,
+   "offset": 784,
+   "size": 16,
+   "type": "float4"
+  },
+  "falloffParms": {
+   "buffer": 1,
+   "offset": 752,
+   "size": 16,
+   "type": "float4"
+  },
+  "featherParms": {
+   "buffer": 1,
+   "offset": 736,
+   "size": 16,
+   "type": "float4"
+  },
+  "filterTap": {
+   "buffer": 0,
+   "offset": 1648,
+   "size": 128,
+   "type": "float4[8]"
+  },
+  "flagParams": {
+   "buffer": 1,
+   "offset": 656,
+   "size": 16,
+   "type": "float4"
+  },
+  "fogColor": {
+   "buffer": 0,
+   "offset": 416,
+   "size": 16,
+   "type": "float4"
+  },
+  "fogConsts": {
+   "buffer": 0,
+   "offset": 432,
+   "size": 16,
+   "type": "float4"
+  },
+  "fogConsts2": {
+   "buffer": 0,
+   "offset": 448,
+   "size": 16,
+   "type": "float4"
+  },
+  "genericEyeOffset": {
+   "buffer": 0,
+   "offset": 1888,
+   "size": 16,
+   "type": "float4"
+  },
+  "genericQuadIntensity": {
+   "buffer": 0,
+   "offset": 1904,
+   "size": 16,
+   "type": "float4"
+  },
+  "glightBlues": {
+   "buffer": 0,
+   "offset": 1056,
+   "size": 16,
+   "type": "float4"
+  },
+  "glightFallOffs": {
+   "buffer": 0,
+   "offset": 1008,
+   "size": 16,
+   "type": "float4"
+  },
+  "glightGreens": {
+   "buffer": 0,
+   "offset": 1040,
+   "size": 16,
+   "type": "float4"
+  },
+  "glightPosXs": {
+   "buffer": 0,
+   "offset": 960,
+   "size": 16,
+   "type": "float4"
+  },
+  "glightPosYs": {
+   "buffer": 0,
+   "offset": 976,
+   "size": 16,
+   "type": "float4"
+  },
+  "glightPosZs": {
+   "buffer": 0,
+   "offset": 992,
+   "size": 16,
+   "type": "float4"
+  },
+  "glightReds": {
+   "buffer": 0,
+   "offset": 1024,
+   "size": 16,
+   "type": "float4"
+  },
+  "glowApply": {
+   "buffer": 0,
+   "offset": 2288,
+   "size": 16,
+   "type": "float4"
+  },
+  "glowSetup": {
+   "buffer": 0,
+   "offset": 2272,
+   "size": 16,
+   "type": "float4"
+  },
+  "gridLightingCoordsAndVis": {
+   "arg": 3,
+   "buffer": 3,
+   "id": 16777285,
+   "offset": 64,
+   "size": 16,
+   "type": "float4"
+  },
+  "gridLightingSH0": {
+   "arg": 3,
+   "buffer": 3,
+   "id": 16777286,
+   "offset": 80,
+   "size": 16,
+   "type": "float4"
+  },
+  "gridLightingSH1": {
+   "arg": 3,
+   "buffer": 3,
+   "id": 16777287,
+   "offset": 96,
+   "size": 16,
+   "type": "float4"
+  },
+  "gridLightingSH2": {
+   "arg": 3,
+   "buffer": 3,
+   "id": 16777288,
+   "offset": 112,
+   "size": 16,
+   "type": "float4"
+  },
+  "hdrControl0": {
+   "buffer": 0,
+   "offset": 320,
+   "size": 16,
+   "type": "float4"
+  },
+  "hdrControl1": {
+   "buffer": 0,
+   "offset": 336,
+   "size": 16,
+   "type": "float4"
+  },
+  "heroLightingB": {
+   "buffer": 0,
+   "offset": 1856,
+   "size": 16,
+   "type": "float4"
+  },
+  "heroLightingG": {
+   "buffer": 0,
+   "offset": 1840,
+   "size": 16,
+   "type": "float4"
+  },
+  "heroLightingR": {
+   "buffer": 0,
+   "offset": 1824,
+   "size": 16,
+   "type": "float4"
+  },
+  "inverseTransposeWorldViewMatrix": {
+   "arg": 3,
+   "buffer": 1,
+   "id": 67109088,
+   "offset": 128,
+   "size": 64,
+   "type": "float4x4"
+  },
+  "inverseViewMatrix": {
+   "arg": 3,
+   "buffer": 0,
+   "id": 67109082,
+   "offset": 640,
+   "size": 64,
+   "type": "float4x4"
+  },
+  "inverseViewProjectionMatrix": {
+   "buffer": 0,
+   "offset": 704,
+   "size": 64,
+   "type": "float4x4"
+  },
+  "inverseWorldViewMatrix": {
+   "buffer": 1,
+   "offset": 192,
+   "size": 64,
+   "type": "float4x4"
+  },
+  "lightAttenuation": {
+   "arg": 5,
+   "buffer": 0,
+   "id": 16777220,
+   "id_from": "oat enum",
+   "offset": 1296,
+   "size": 16,
+   "type": "float4"
+  },
+  "lightConeControl1": {
+   "arg": 5,
+   "buffer": 0,
+   "id": 16777228,
+   "offset": 1424,
+   "size": 16,
+   "type": "float4"
+  },
+  "lightConeControl2": {
+   "arg": 5,
+   "buffer": 0,
+   "id": 16777229,
+   "id_from": "oat enum",
+   "offset": 1440,
+   "size": 16,
+   "type": "float4"
+  },
+  "lightDiffuse": {
+   "arg": 5,
+   "buffer": 0,
+   "id": 16777217,
+   "offset": 1248,
+   "size": 16,
+   "type": "float4"
+  },
+  "lightFallOffA": {
+   "arg": 5,
+   "buffer": 0,
+   "id": 16777221,
+   "offset": 1312,
+   "size": 16,
+   "type": "float4"
+  },
+  "lightFallOffB": {
+   "arg": 5,
+   "buffer": 0,
+   "id": 16777222,
+   "offset": 1328,
+   "size": 16,
+   "type": "float4"
+  },
+  "lightHeroScale": {
+   "buffer": 0,
+   "offset": 912,
+   "size": 16,
+   "type": "float4"
+  },
+  "lightPosition": {
+   "arg": 5,
+   "buffer": 0,
+   "id": 16777216,
+   "offset": 1232,
+   "size": 16,
+   "type": "float4"
+  },
+  "lightSpotAABB": {
+   "arg": 5,
+   "buffer": 0,
+   "id": 16777227,
+   "offset": 1408,
+   "size": 16,
+   "type": "float4"
+  },
+  "lightSpotCookieSlideControl": {
+   "arg": 5,
+   "buffer": 0,
+   "id": 16777230,
+   "offset": 1456,
+   "size": 16,
+   "type": "float4"
+  },
+  "lightSpotDir": {
+   "arg": 5,
+   "buffer": 0,
+   "id": 16777218,
+   "offset": 1264,
+   "size": 16,
+   "type": "float4"
+  },
+  "lightSpotFactors": {
+   "arg": 5,
+   "buffer": 0,
+   "id": 16777219,
+   "offset": 1280,
+   "size": 16,
+   "type": "float4"
+  },
+  "lightSpotMatrix0": {
+   "arg": 5,
+   "buffer": 0,
+   "id": 16777223,
+   "offset": 1344,
+   "size": 16,
+   "type": "float4"
+  },
+  "lightSpotMatrix1": {
+   "arg": 5,
+   "buffer": 0,
+   "id": 16777224,
+   "offset": 1360,
+   "size": 16,
+   "type": "float4"
+  },
+  "lightSpotMatrix2": {
+   "arg": 5,
+   "buffer": 0,
+   "id": 16777225,
+   "offset": 1376,
+   "size": 16,
+   "type": "float4"
+  },
+  "lightSpotMatrix3": {
+   "arg": 5,
+   "buffer": 0,
+   "id": 16777226,
+   "id_from": "oat enum",
+   "offset": 1392,
+   "size": 16,
+   "type": "float4"
+  },
+  "lightingLookupScale": {
+   "buffer": 0,
+   "offset": 896,
+   "size": 16,
+   "type": "float4"
+  },
+  "materialColor": {
+   "arg": 5,
+   "buffer": 0,
+   "id": 16777262,
+   "offset": 1600,
+   "size": 16,
+   "type": "float4"
+  },
+  "occlusionAmount": {
+   "buffer": 1,
+   "offset": 672,
+   "size": 12,
+   "type": "float3"
+  },
+  "outdoorFeatherParms": {
+   "buffer": 0,
+   "offset": 944,
+   "size": 16,
+   "type": "float4"
+  },
+  "particleCloudColor": {
+   "arg": 5,
+   "buffer": 1,
+   "id": 16777240,
+   "offset": 288,
+   "size": 16,
+   "type": "float4"
+  },
+  "particleCloudMatrix": {
+   "arg": 3,
+   "buffer": 1,
+   "id": 16777280,
+   "offset": 304,
+   "size": 16,
+   "type": "float4"
+  },
+  "particleCloudVelWorld": {
+   "buffer": 1,
+   "offset": 320,
+   "size": 16,
+   "type": "float4"
+  },
+  "postFxControl0": {
+   "buffer": 0,
+   "offset": 1920,
+   "size": 16,
+   "type": "float4"
+  },
+  "postFxControl1": {
+   "buffer": 0,
+   "offset": 1936,
+   "size": 16,
+   "type": "float4"
+  },
+  "postFxControl2": {
+   "buffer": 0,
+   "offset": 1952,
+   "size": 16,
+   "type": "float4"
+  },
+  "postFxControl3": {
+   "buffer": 0,
+   "offset": 1968,
+   "size": 16,
+   "type": "float4"
+  },
+  "postFxControl4": {
+   "buffer": 0,
+   "offset": 1984,
+   "size": 16,
+   "type": "float4"
+  },
+  "postFxControl5": {
+   "buffer": 0,
+   "offset": 2000,
+   "size": 16,
+   "type": "float4"
+  },
+  "postFxControl6": {
+   "buffer": 0,
+   "offset": 2016,
+   "size": 16,
+   "type": "float4"
+  },
+  "postFxControl7": {
+   "buffer": 0,
+   "offset": 2032,
+   "size": 16,
+   "type": "float4"
+  },
+  "postFxControl8": {
+   "buffer": 0,
+   "offset": 2048,
+   "size": 16,
+   "type": "float4"
+  },
+  "postFxControl9": {
+   "buffer": 0,
+   "offset": 2064,
+   "size": 16,
+   "type": "float4"
+  },
+  "postFxControlA": {
+   "buffer": 0,
+   "offset": 2080,
+   "size": 16,
+   "type": "float4"
+  },
+  "postFxControlB": {
+   "buffer": 0,
+   "offset": 2096,
+   "size": 16,
+   "type": "float4"
+  },
+  "postFxControlC": {
+   "buffer": 0,
+   "offset": 2112,
+   "size": 16,
+   "type": "float4"
+  },
+  "postFxControlD": {
+   "buffer": 0,
+   "offset": 2128,
+   "size": 16,
+   "type": "float4"
+  },
+  "postFxControlE": {
+   "buffer": 0,
+   "offset": 2144,
+   "size": 16,
+   "type": "float4"
+  },
+  "postFxControlF": {
+   "buffer": 0,
+   "offset": 2160,
+   "size": 16,
+   "type": "float4"
+  },
+  "projectionMatrix": {
+   "arg": 3,
+   "buffer": 0,
+   "id": 67109085,
+   "offset": 512,
+   "size": 64,
+   "type": "float4x4"
+  },
+  "reflectionLightingSH0": {
+   "buffer": 3,
+   "offset": 128,
+   "size": 16,
+   "type": "float4"
+  },
+  "reflectionLightingSH1": {
+   "buffer": 3,
+   "offset": 144,
+   "size": 16,
+   "type": "float4"
+  },
+  "reflectionLightingSH2": {
+   "buffer": 3,
+   "offset": 160,
+   "size": 16,
+   "type": "float4"
+  },
+  "renderTargetSize": {
+   "arg": 5,
+   "buffer": 0,
+   "id": 16777233,
+   "offset": 1520,
+   "size": 16,
+   "type": "float4"
+  },
+  "rimIntensity": {
+   "buffer": 0,
+   "offset": 1632,
+   "size": 4,
+   "type": "float"
+  },
+  "scriptVector0": {
+   "arg": 5,
+   "buffer": 1,
+   "id": 16777385,
+   "offset": 368,
+   "size": 16,
+   "type": "float4"
+  },
+  "scriptVector1": {
+   "buffer": 1,
+   "offset": 384,
+   "size": 16,
+   "type": "float4"
+  },
+  "scriptVector2": {
+   "buffer": 1,
+   "offset": 400,
+   "size": 16,
+   "type": "float4"
+  },
+  "scriptVector3": {
+   "buffer": 1,
+   "offset": 416,
+   "size": 16,
+   "type": "float4"
+  },
+  "scriptVector4": {
+   "buffer": 1,
+   "offset": 432,
+   "size": 16,
+   "type": "float4"
+  },
+  "scriptVector5": {
+   "buffer": 1,
+   "offset": 448,
+   "size": 16,
+   "type": "float4"
+  },
+  "scriptVector6": {
+   "buffer": 1,
+   "offset": 464,
+   "size": 16,
+   "type": "float4"
+  },
+  "scriptVector7": {
+   "buffer": 1,
+   "offset": 480,
+   "size": 16,
+   "type": "float4"
+  },
+  "shadowLookupMatrix": {
+   "arg": 3,
+   "buffer": 0,
+   "id": 67109101,
+   "offset": 768,
+   "size": 64,
+   "type": "float4x4"
+  },
+  "shadowmapPolygonOffset": {
+   "arg": 5,
+   "buffer": 0,
+   "id": 16777232,
+   "id_from": "oat enum",
+   "offset": 1568,
+   "size": 16,
+   "type": "float4"
+  },
+  "shadowmapSwitchPartition": {
+   "arg": 5,
+   "buffer": 0,
+   "id": 16777253,
+   "offset": 1552,
+   "size": 16,
+   "type": "float4"
+  },
+  "skyColorMultiplier": {
+   "arg": 5,
+   "buffer": 0,
+   "id": 16777418,
+   "offset": 2256,
+   "size": 4,
+   "type": "float"
+  },
+  "skyTransition": {
+   "buffer": 0,
+   "offset": 1616,
+   "size": 16,
+   "type": "float4"
+  },
+  "spotLightWeight": {
+   "buffer": 1,
+   "offset": 832,
+   "size": 16,
+   "type": "float4"
+  },
+  "spotShadowmapPixelAdjust": {
+   "arg": 5,
+   "buffer": 0,
+   "id": 16777276,
+   "offset": 1472,
+   "size": 16,
+   "type": "float4"
+  },
+  "sunDiffuse": {
+   "buffer": 0,
+   "offset": 304,
+   "size": 16,
+   "type": "float4"
+  },
+  "sunFog": {
+   "buffer": 0,
+   "offset": 496,
+   "size": 8,
+   "type": "float2"
+  },
+  "sunFogColor": {
+   "buffer": 0,
+   "offset": 480,
+   "size": 16,
+   "type": "float4"
+  },
+  "sunFogDir": {
+   "buffer": 0,
+   "offset": 464,
+   "size": 12,
+   "type": "float3"
+  },
+  "sunPosition": {
+   "buffer": 0,
+   "offset": 288,
+   "size": 16,
+   "type": "float4"
+  },
+  "sunShadowmapPixelSize": {
+   "arg": 5,
+   "buffer": 0,
+   "id": 16777254,
+   "offset": 1584,
+   "size": 16,
+   "type": "float4"
+  },
+  "upscaledTargetSize": {
+   "arg": 5,
+   "buffer": 0,
+   "id": 16777234,
+   "id_from": "oat enum",
+   "offset": 1536,
+   "size": 16,
+   "type": "float4"
+  },
+  "uvScroll": {
+   "buffer": 1,
+   "offset": 728,
+   "size": 8,
+   "type": "float2"
+  },
+  "variantWindSpring": {
+   "buffer": 0,
+   "offset": 32,
+   "size": 256,
+   "type": "float4[16]"
+  },
+  "viewProjectionMatrix": {
+   "arg": 3,
+   "buffer": 0,
+   "id": 67109093,
+   "offset": 576,
+   "size": 64,
+   "type": "float4x4"
+  },
+  "weaponParam0": {
+   "arg": 5,
+   "buffer": 1,
+   "id": 16777395,
+   "offset": 496,
+   "size": 16,
+   "type": "float4"
+  },
+  "weaponParam1": {
+   "arg": 5,
+   "buffer": 1,
+   "id": 16777396,
+   "offset": 512,
+   "size": 16,
+   "type": "float4"
+  },
+  "weaponParam2": {
+   "arg": 5,
+   "buffer": 1,
+   "id": 16777397,
+   "offset": 528,
+   "size": 16,
+   "type": "float4"
+  },
+  "weaponParam3": {
+   "arg": 5,
+   "buffer": 1,
+   "id": 16777398,
+   "offset": 544,
+   "size": 16,
+   "type": "float4"
+  },
+  "weaponParam4": {
+   "arg": 5,
+   "buffer": 1,
+   "id": 16777399,
+   "offset": 560,
+   "size": 16,
+   "type": "float4"
+  },
+  "weaponParam5": {
+   "buffer": 1,
+   "offset": 576,
+   "size": 16,
+   "type": "float4"
+  },
+  "weaponParam6": {
+   "arg": 5,
+   "buffer": 1,
+   "id": 16777401,
+   "offset": 592,
+   "size": 16,
+   "type": "float4"
+  },
+  "weaponParam7": {
+   "buffer": 1,
+   "offset": 608,
+   "size": 16,
+   "type": "float4"
+  },
+  "weaponParam8": {
+   "buffer": 1,
+   "offset": 624,
+   "size": 16,
+   "type": "float4"
+  },
+  "weaponParam9": {
+   "buffer": 1,
+   "offset": 640,
+   "size": 16,
+   "type": "float4"
+  },
+  "windDirection": {
+   "buffer": 0,
+   "offset": 0,
+   "size": 16,
+   "type": "float4"
+  },
+  "worldMatrix": {
+   "arg": 3,
+   "buffer": 3,
+   "id": 67109077,
+   "offset": 0,
+   "size": 64,
+   "type": "float4x4"
+  },
+  "worldOutdoorLookupMatrix": {
+   "arg": 3,
+   "buffer": 0,
+   "id": 67109105,
+   "offset": 832,
+   "size": 64,
+   "type": "float4x4"
+  },
+  "worldViewMatrix": {
+   "arg": 3,
+   "buffer": 1,
+   "id": 67109089,
+   "offset": 0,
+   "size": 64,
+   "type": "float4x4"
+  },
+  "worldViewProjectionMatrix": {
+   "arg": 3,
+   "buffer": 1,
+   "id": 67109097,
+   "offset": 64,
+   "size": 64,
+   "type": "float4x4"
+  },
+  "zNear": {
+   "buffer": 0,
+   "offset": 928,
+   "size": 16,
+   "type": "float4"
+  }
+ }
+}
